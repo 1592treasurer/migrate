@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- © 2026 IAFF Local 1592 — Roseville Fire Fighters. All rights reserved. Data-migration helper only. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>RFF Retirement Calculator — Move your saved info</title>
+<style>
+  body{margin:0;background:#3b3a36;color:#1d1b16;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+  .card{max-width:480px;width:100%;background:#faf8f2;border:1px solid #e7e2d6;border-radius:10px;box-shadow:0 24px 60px -20px rgba(0,0,0,.5);overflow:hidden}
+  .head{padding:24px 28px 16px;border-bottom:2px solid #1d1b16}
+  h1{font-family:'Newsreader',Georgia,'Times New Roman',serif;font-size:22px;margin:0;font-weight:600;color:#1d1b16}
+  .eyebrow{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#8a1420;font-weight:700;margin-top:6px;font-family:system-ui,-apple-system,sans-serif}
+  .body{padding:22px 28px 28px;font-family:system-ui,-apple-system,sans-serif}
+  p{font-size:14px;line-height:1.6;color:#3a372e}
+  .btn{display:block;width:100%;box-sizing:border-box;text-align:center;padding:15px;border-radius:8px;border:none;background:#8a1420;color:#fff;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;margin-top:10px;font-family:inherit}
+  .btn2{background:#fffdf8;color:#1d1b16;border:1px solid #e0dac9;font-weight:600;font-size:13px}
+  .muted{font-size:12px;color:#6b675c;line-height:1.5;margin-top:18px}
+  .ok{background:#e3f0e8;border:1px solid #bfe0cc;color:#0f5132;padding:10px 12px;border-radius:6px;font-size:13px;margin-bottom:14px;font-weight:600}
+  .warn{background:#fbf3e6;border:1px solid #ecd9b0;color:#9a6700;padding:10px 12px;border-radius:6px;font-size:13px;margin-bottom:14px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="head">
+    <h1>Roseville Fire Fighters</h1>
+    <div class="eyebrow">IAFF Local 1592 · Retirement Calculator</div>
+  </div>
+  <div class="body" id="content">Loading…</div>
+</div>
+<script>
+  var NEW_SITE = "https://rff-retirement-calculator.vercel.app/";
+  var KEY = "rff-calc-v1";
+  function enc(s){ return btoa(unescape(encodeURIComponent(s))); }
+  var el = document.getElementById("content");
+  var raw = null;
+  try { raw = window.localStorage.getItem(KEY); } catch (e) {}
+  if (raw && raw.length > 2) {
+    var link = NEW_SITE + "#import=" + encodeURIComponent(enc(raw));
+    el.innerHTML =
+      '<div class="ok">✓ We found your saved info in this browser.</div>' +
+      '<p>The calculator has moved to a new, faster home. Tap below to bring your saved info with you — it takes a few seconds, and you won’t have to re-enter anything.</p>' +
+      '<a class="btn" href="' + link + '">Move my info to the new site →</a>' +
+      '<button class="btn btn2" id="dl">Or download a backup file</button>' +
+      '<p class="muted">Your information stays private — it only moves between your own browser and the new site, never to any server. After you move, please <b>bookmark the new site</b>.</p>';
+    document.getElementById("dl").onclick = function () {
+      var blob = new Blob([raw], { type: "application/json" });
+      var u = URL.createObjectURL(blob);
+      var a = document.createElement("a"); a.href = u; a.download = "rff-retirement-data.json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
+    };
+  } else {
+    el.innerHTML =
+      '<div class="warn">No saved info found in this browser.</div>' +
+      '<p>That usually means you used the calculator on a different device or browser, or hadn’t saved anything yet. Open this page in the same browser you used before — or just head to the new site and start fresh (it only takes a minute).</p>' +
+      '<a class="btn" href="' + NEW_SITE + '">Go to the calculator →</a>';
+  }
+</script>
+</body>
+</html>
